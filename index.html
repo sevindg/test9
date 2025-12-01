@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Работа с профессиональной документацией</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            color: #2c3e50;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(120deg, #343a40, #495057);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        h1 { font-size: 1.65rem; margin-bottom: 6px; font-weight: 600; }
+        .subtitle { font-weight: 300; opacity: 0.95; font-size: 1.05rem; }
+        .test-area { padding: 30px; }
+        .question-container { margin-bottom: 30px; }
+        .question-number { font-weight: bold; color: #495057; font-size: 1.2rem; margin-bottom: 10px; }
+        .question-text { font-size: 1.25rem; margin-bottom: 20px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option {
+            display: flex; align-items: center; padding: 14px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e2e6ea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+        .option:hover { background: #e9ecef; border-color: #adb5bd; }
+        .option.selected { background: #dee2e6; border-color: #495057; }
+        .option input { margin-right: 12px; transform: scale(1.2); }
+        .controls { display: flex; justify-content: space-between; margin-top: 30px; }
+        button {
+            padding: 12px 28px; font-size: 1rem; font-weight: 600; border: none;
+            border-radius: 8px; cursor: pointer; transition: background 0.3s, transform 0.1s;
+        }
+        button:active { transform: scale(0.98); }
+        #prev-btn { background: #6c757d; color: white; }
+        #prev-btn:hover { background: #5a6268; }
+        #next-btn, #submit-btn { background: #495057; color: white; }
+        #next-btn:hover, #submit-btn:hover { background: #343a40; }
+        #submit-btn { display: none; }
+        .result { text-align: center; padding: 40px 30px; display: none; }
+        .result h2 { font-size: 2rem; margin-bottom: 20px; color: #212529; }
+        .score { font-size: 1.5rem; font-weight: bold; margin: 20px 0; color: #2c3e50; }
+        .feedback {
+            font-size: 1.1rem; margin-top: 25px; padding: 18px;
+            background: #f1f3f5; border-radius: 8px; color: #495057;
+            border-left: 4px solid #6c757d; display: none;
+        }
+        .feedback.show { display: block; }
+
+        @media (max-width: 600px) {
+            .controls { flex-direction: column; gap: 10px; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Профессиональная документация</h1>
+            <p class="subtitle">Работа с текстами на русском и иностранном языках</p>
+        </header>
+
+        <div class="test-area" id="test-area">
+            <div class="question-container" id="question-container"></div>
+            <div class="controls">
+                <button id="prev-btn" disabled>← Назад</button>
+                <button id="next-btn">Далее →</button>
+                <button id="submit-btn">Завершить тест</button>
+            </div>
+        </div>
+
+        <div class="result" id="result">
+            <h2>Тест завершён!</h2>
+            <div class="score">Ваш результат: <span id="score-value">0</span> из 10</div>
+            <div class="feedback" id="feedback"></div>
+        </div>
+    </div>
+
+    <script>
+        // Fisher-Yates shuffle
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        const questions = [
+            {
+                text: "Что относится к профессиональной документации в сфере ИИ?",
+                options: [
+                    "Художественная литература",
+                    "Технические спецификации, руководства и стандарты",
+                    "Личные сообщения",
+                    "Социальные сети"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является важным при работе с профессиональной документацией?",
+                options: [
+                    "Копировать информацию без анализа",
+                    "Понимание структуры документа и терминологии",
+                    "Опираться только на догадки",
+                    "Использовать только переводчики"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что означает термин “machine learning”?",
+                options: [
+                    "Машиностроение",
+                    "Машинное обучение",
+                    "Изучение механизмов",
+                    "Обработка изображений"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что помогает правильно интерпретировать документацию?",
+                options: [
+                    "Игнорирование контекста",
+                    "Анализ терминов и структуры документа",
+                    "Перевод только заголовка",
+                    "Использование только одного источника"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является признаком владения профессиональной терминологией?",
+                options: [
+                    "Умение выбирать термин по звучанию",
+                    "Точное понимание смысла и корректное применение в тексте",
+                    "Использование терминов случайным образом",
+                    "Игнорирование особенностей языка"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какой источник чаще всего используется для документации по ИИ?",
+                options: [
+                    "Научные журналы, технические спецификации и стандарты",
+                    "Развлекательные сайты",
+                    "Социальные сети",
+                    "Блоги путешественников"
+                ],
+                correct: 0
+            },
+            {
+                text: "Какое действие необходимо при переводе профессионального термина?",
+                options: [
+                    "Переводить дословно без анализа",
+                    "Учитывать контекст и смысл термина",
+                    "Искать самый длинный перевод",
+                    "Переводить только в одном варианте"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что относится к источникам профессиональной информации?",
+                options: [
+                    "Рекламные буклеты",
+                    "Технические руководства, статьи и стандарты",
+                    "Развлекательные приложения",
+                    "Музыкальные сервисы"
+                ],
+                correct: 1
+            },
+            {
+                text: "Какая ошибка является наиболее распространенной при работе с документацией?",
+                options: [
+                    "Анализ текста и терминов",
+                    "Неверное понимание терминологии",
+                    "Использование профессиональных стандартов",
+                    "Проверка источника"
+                ],
+                correct: 1
+            },
+            {
+                text: "Что является примером корректной работы с документацией?",
+                options: [
+                    "Использование терминов без перевода и объяснения",
+                    "Анализ документа, выделение и объяснение ключевых терминов",
+                    "Игнорирование требований документа",
+                    "Чтение только заголовков"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+
+        const questionContainer = document.getElementById('question-container');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const testArea = document.getElementById('test-area');
+        const resultDiv = document.getElementById('result');
+        const scoreValue = document.getElementById('score-value');
+        const feedbackDiv = document.getElementById('feedback');
+
+        // Перемешиваем один раз при загрузке
+        const shuffledQuestions = questions.map(q => {
+            const indices = [...Array(q.options.length).keys()];
+            const shuffledIndices = shuffleArray(indices);
+            const shuffledOptions = shuffledIndices.map(i => q.options[i]);
+            const newCorrectIndex = shuffledIndices.indexOf(q.correct);
+            return {
+                text: q.text,
+                options: shuffledOptions,
+                correctIndex: newCorrectIndex,
+                correctText: q.options[q.correct]
+            };
+        });
+
+        function renderQuestion(index) {
+            const q = shuffledQuestions[index];
+            let optionsHTML = q.options.map((opt, i) => `
+                <label class="option ${userAnswers[index] === opt ? 'selected' : ''}">
+                    <input type="radio" name="answer" value="${opt}" 
+                        ${userAnswers[index] === opt ? 'checked' : ''}>
+                    ${String.fromCharCode(65 + i)}. ${opt}
+                </label>
+            `).join('');
+
+            questionContainer.innerHTML = `
+                <div class="question-number">Вопрос ${index + 1} из ${shuffledQuestions.length}</div>
+                <div class="question-text">${q.text}</div>
+                <div class="options">${optionsHTML}</div>
+            `;
+
+            document.querySelectorAll('.option').forEach((opt, i) => {
+                const input = opt.querySelector('input');
+                if (input) {
+                    opt.addEventListener('click', () => {
+                        userAnswers[index] = q.options[i];
+                        document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+                        opt.classList.add('selected');
+                        input.checked = true;
+                    });
+                }
+            });
+
+            prevBtn.disabled = index === 0;
+            if (index === shuffledQuestions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function showResult() {
+            let score = 0;
+            for (let i = 0; i < shuffledQuestions.length; i++) {
+                if (userAnswers[i] === shuffledQuestions[i].correctText) score++;
+            }
+
+            testArea.style.display = 'none';
+            resultDiv.style.display = 'block';
+            scoreValue.textContent = score;
+
+            let feedback = '';
+            if (score === 10) {
+                feedback = "Безупречно! Вы уверенно работаете с профессиональной документацией на двух языках — понимаете структуру, анализируете термины, не боитесь оригиналов. Это критически важно для работы с GitHub, arXiv, RFC и стандартами ISO/IEC 23053 (AI framework).";
+            } else if (score >= 8) {
+                feedback = "Отлично! Вы хорошо разбираетесь в принципах работы с документацией. Совет: создайте личный глоссарий терминов (например, в Notion), включая контекст использования — это ускорит чтение новых papers в 2–3 раза.";
+            } else if (score >= 6) {
+                feedback = "Хорошо. Основные подходы вам понятны. Рекомендуем практиковаться: читайте абстракты статей на arXiv.org (cs.LG, cs.CV), сравнивайте официальную документацию (например, PyTorch vs TorchScript), учитесь отличать «overfitting» от «underfitting» без перевода.";
+            } else if (score >= 4) {
+                feedback = "Удовлетворительно. Главная ошибка — дословный перевод. Запомните: «bias» ≠ «предвзятость» в бытовом смысле, «regularization» ≠ «регуляризация». Используйте DeepL + контекстный поиск (Ctrl+F в оригинале), проверяйте термины в official docs.";
+            } else {
+                feedback = "Результат требует проработки. Начните с базы: 1) выучите 20 ключевых терминов (model, training, inference, loss, accuracy, precision, recall, dataset, API, documentation), 2) прочитайте официальный туториал от scikit-learn на английском — он написан максимально просто.";
+            }
+            feedbackDiv.textContent = feedback;
+            feedbackDiv.classList.add('show');
+        }
+
+        // Инициализация
+        renderQuestion(currentQuestion);
+
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentQuestion < shuffledQuestions.length - 1) {
+                currentQuestion++;
+                renderQuestion(currentQuestion);
+            }
+        });
+
+        submitBtn.addEventListener('click', () => {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                const proceed = confirm(`Осталось ${unanswered} вопросов без ответа. Завершить тест?`);
+                if (!proceed) return;
+            }
+            showResult();
+        });
+    </script>
+</body>
+</html>
